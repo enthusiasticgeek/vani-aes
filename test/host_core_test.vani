@@ -40,6 +40,32 @@ fn main() -> i64 {
     i = i + 1;
   }
 
-  print "aes core: AES-128 encrypt/decrypt round trip (no self-test) PASS";
+  // RFC 4493 example 2 through core.vani alone
+  let ck: [u8; 16] = [
+    0x2b as u8, 0x7e as u8, 0x15 as u8, 0x16 as u8, 0x28 as u8, 0xae as u8, 0xd2 as u8, 0xa6 as u8,
+    0xab as u8, 0xf7 as u8, 0x15 as u8, 0x88 as u8, 0x09 as u8, 0xcf as u8, 0x4f as u8, 0x3c as u8
+  ];
+  let cm: [u8; 256] = zero256_bytes();
+  let m16: [u8; 16] = [
+    0x6b as u8, 0xc1 as u8, 0xbe as u8, 0xe2 as u8, 0x2e as u8, 0x40 as u8, 0x9f as u8, 0x96 as u8,
+    0xe9 as u8, 0x3d as u8, 0x7e as u8, 0x11 as u8, 0x73 as u8, 0x93 as u8, 0x17 as u8, 0x2a as u8
+  ];
+  i = 0;
+  while i < 16 {
+    cm[i] = m16[i];
+    i = i + 1;
+  }
+  let exp_mac: [u8; 16] = [
+    0x07 as u8, 0x0a as u8, 0x16 as u8, 0xb4 as u8, 0x6b as u8, 0x4d as u8, 0x41 as u8, 0x44 as u8,
+    0xf7 as u8, 0x9b as u8, 0xdd as u8, 0x9d as u8, 0xd0 as u8, 0x4a as u8, 0x28 as u8, 0x7c as u8
+  ];
+  let mac: [u8; 16] = zero16_bytes();
+  assert aes_cmac(ref ck, ref cm, 16, mut ref mac) == 0;
+  i = 0;
+  while i < 16 {
+    assert mac[i] == exp_mac[i];
+    i = i + 1;
+  }
+  print "aes core: AES-128 encrypt/decrypt round trip + AES-CMAC (no self-test) PASS";
   return 0;
 }

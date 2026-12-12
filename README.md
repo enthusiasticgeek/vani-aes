@@ -31,6 +31,23 @@ portable to any vāṇी target, with or without a heap.
   nothing wrapping/unwrapping a GTK (16 bytes) or IGTK (16/32 bytes)
   ever needs more.
 
+- **Constant-time bitsliced SubBytes (v0.2.0).** All 16 S-boxes of a
+  round are computed at once on 8 bit-planes (inversion as x^254 with
+  bitsliced GF(2^8) multiplies, then the affine map): branch-free and
+  table-free, and ~25x fewer operations than the per-byte `aes_sbox`
+  (which stays as the reference). Generated and exhaustively verified
+  against `aes_sbox` for all 256 inputs by `gen_bs_sbox.py`. Came back
+  from Dhruva OS's vendored copy, where it was written for WPA2 CCMP on
+  the Pi 1 (the per-byte S-box was too slow for bulk WiFi).
+- **`aes128_encrypt_block_w`** -- encrypt with an already-expanded key
+  schedule (expand once, encrypt many blocks).
+- **RFC 4493 AES-CMAC (v0.2.0)**, `aes_cmac(key, msg, msg_len, mac_out)`,
+  messages up to 256 bytes in a fixed array (`AES_CMAC_MAX_MSG`): enough
+  for Bluetooth LE Secure Connections (f4/f5/f6/g2, at most 80 bytes) and
+  other fixed-size uses. Out-of-range lengths return -1 and leave the
+  output untouched. Constant time (the subkey doubling's conditional XOR
+  is a mask).
+
 ## Correctness
 
 - `aes128_encrypt_block`/`aes128_decrypt_block`: FIPS-197 Appendix B's
@@ -55,6 +72,13 @@ portable to any vāṇी target, with or without a heap.
 
 All self-tests pass under both `vanic run`'s default backend and
 `--backend=llvm` (what Dhruva OS's own kernel build actually uses).
+
+- `aes_cmac`: all four RFC 4493 section 4 examples (0, 16, 40, 64-byte
+  messages), cross-checked against Python's
+  `cryptography.hazmat.primitives.cmac` before being hardcoded; plus
+  rejected lengths (-1, 257) and a one-bit message change that must change
+  the MAC (`aes_cmac_self_test`, and through `core.vani` alone in
+  `test/host_core_test.vani`).
 
 ## Layout
 
