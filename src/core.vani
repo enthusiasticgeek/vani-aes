@@ -1348,7 +1348,7 @@ fn aes_key_unwrap(kek: ref [u8; 16], ciphertext: ref [u8; 72], ciphertext_len: i
 // ===================================================================
 const AES_CMAC_MAX_MSG: i64 = 256;
 
-fn zero256_bytes() -> [u8; 256] {
+fn aes_zero256_bytes() -> [u8; 256] {
   return [0 as u8; 256];
 }
 

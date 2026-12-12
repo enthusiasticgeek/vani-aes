@@ -1510,7 +1510,7 @@ fn aes_key_wrap_self_test() -> i64 {
 // ===================================================================
 const AES_CMAC_MAX_MSG: i64 = 256;
 
-fn zero256_bytes() -> [u8; 256] {
+fn aes_zero256_bytes() -> [u8; 256] {
   return [0 as u8; 256];
 }
 
@@ -1602,7 +1602,7 @@ fn aes_cmac_self_test() -> i64 {
                        0x51 as u8, 0xf0 as u8, 0xbe as u8, 0xbf as u8, 0x7e as u8, 0x3b as u8, 0x9d as u8, 0x92 as u8,
                        0xfc as u8, 0x49 as u8, 0x74 as u8, 0x17 as u8, 0x79 as u8, 0x36 as u8, 0x3c as u8, 0xfe as u8];
   let lens: [i64; 4] = [0, 16, 40, 64];
-  let msg: [u8; 256] = zero256_bytes();
+  let msg: [u8; 256] = aes_zero256_bytes();
   let i: i64 = 0;
   while i < 64 {
     msg[i] = m64[i];
