@@ -1,0 +1,37 @@
+// AES-CMAC slice API: RFC 4493 vectors and messages past the old cap.
+//   vanic run test/host_slice_test.vani
+//   vanic run test/host_slice_test.vani --backend=c
+use "../src/core.vani";
+
+fn main() -> i64 {
+  let key: [u8; 16] = [0x2b as u8, 0x7e as u8, 0x15 as u8, 0x16 as u8, 0x28 as u8, 0xae as u8, 0xd2 as u8, 0xa6 as u8,
+                       0xab as u8, 0xf7 as u8, 0x15 as u8, 0x88 as u8, 0x09 as u8, 0xcf as u8, 0x4f as u8, 0x3c as u8];
+  let m: [u8; 16] = [0x6b as u8, 0xc1 as u8, 0xbe as u8, 0xe2 as u8, 0x2e as u8, 0x40 as u8, 0x9f as u8, 0x96 as u8,
+                     0xe9 as u8, 0x3d as u8, 0x7e as u8, 0x11 as u8, 0x73 as u8, 0x93 as u8, 0x17 as u8, 0x2a as u8];
+  let mac: [u8; 16] = [0 as u8; 16];
+  // RFC 4493 example 1 (empty): bb1d6929 e9593728 7fa37d12 9b756746
+  let _ = aes_cmac_slice(ref key, slice(ref m, 0, 0), mut ref mac);
+  if mac[0] != 0xbb as u8 || mac[15] != 0x46 as u8 { print "FAIL empty"; return 1; }
+  // example 2 (16 bytes): 070a16b4 6b4d4144 f79bdd9d d04a287c
+  let _ = aes_cmac_slice(ref key, ref m, mut ref mac);
+  if mac[0] != 0x07 as u8 || mac[15] != 0x7c as u8 { print "FAIL 16"; return 1; }
+  // same through the array API, every length 0..=256
+  let buf: [u8; 256] = [0 as u8; 256];
+  let i: i64 = 0;
+  while i < 256 { buf[i] = ((i * 29) & 255) as u8; i = i + 1; }
+  let n: i64 = 0;
+  while n <= 256 {
+    let a: [u8; 16] = [0 as u8; 16];
+    let b: [u8; 16] = [0 as u8; 16];
+    let _ = aes_cmac(ref key, ref buf, n, mut ref a);
+    let _ = aes_cmac_slice(ref key, slice(ref buf, 0, n as u64), mut ref b);
+    let j: i64 = 0;
+    while j < 16 { if a[j] != b[j] { print "FAIL len", n; return 1; } j = j + 1; }
+    n = n + 1;
+  }
+  let big: [u8; 2000] = [1 as u8; 2000];
+  let r: i64 = aes_cmac_slice(ref key, ref big, mut ref mac);
+  if r != 0 { print "FAIL big"; return 1; }
+  print "aes-cmac slice api: all ok";
+  return 0;
+}
