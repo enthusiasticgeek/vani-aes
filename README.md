@@ -48,6 +48,20 @@ portable to any vāṇी target, with or without a heap.
   output untouched. Constant time (the subkey doubling's conditional XOR
   is a mask).
 
+## Key wrap on slices (v0.4.0)
+
+| Function | Result |
+|---|---|
+| `aes_key_wrap_slice(kek: ref [u8; 16], plaintext: ref [u8], out: mut ref [u8]) -> i64` | RFC 3394 wrap: `len(plaintext)` a multiple of 8, at least 16; writes `len + 8` bytes |
+| `aes_key_unwrap_slice(kek: ref [u8; 16], ciphertext: ref [u8], out: mut ref [u8]) -> i64` | unwrap; `-1` (and `out` zeroed) when the integrity check fails |
+
+Any length, unlike the fixed-array `aes_key_wrap` (64 bytes at most): an
+802.11 message 3 carrying an RSNE, a GTK and an IGTK (management frame
+protection) needs 80 bytes. The step counter `t` is XORed into `A` as the
+RFC's 64-bit big-endian value. `test/host_kw_slice_test.vani` checks RFC
+3394 section 4.1 and Python `cryptography`'s key wrap (an independent
+implementation) at 24 to 96 bytes, and that a tampered wrap is refused.
+
 ## Slice API (v0.3.0)
 
 `aes_cmac_slice(key: ref [u8; 16], msg: ref [u8], mac_out: mut ref [u8; 16]) -> i64`
